@@ -1,0 +1,15 @@
+services:
+  roz-saathi:
+    build: .
+    container_name: roz-saathi
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: "5000"
+      DATABASE_PATH: "/app/data/roz_saathi.db"
+    volumes:
+      - roz_saathi_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  roz_saathi_data:

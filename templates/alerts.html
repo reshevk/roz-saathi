@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts | Roz Saathi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+    <style>
+        .alerts-page {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 36px;
+        }
+
+        .alerts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .alerts-header h1 {
+            margin: 0 0 8px;
+            color: var(--ink);
+        }
+
+        .alerts-header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .alerts-back {
+            color: var(--purple);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .alert-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .filter-button {
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 10px 17px;
+            background: white;
+            color: var(--ink);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-button.active {
+            background: var(--purple);
+            color: white;
+            border-color: var(--purple);
+        }
+
+        .alert-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 22px;
+            margin-bottom: 14px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .alert-card.reviewed {
+            opacity: 0.65;
+        }
+
+        .alert-card h3 {
+            margin: 0;
+            color: var(--ink);
+        }
+
+        .alert-card p {
+            margin: 5px 0;
+            color: var(--muted);
+        }
+
+        .alert-heading {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .priority-label {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .priority-high {
+            background: #fdeaea;
+            color: #c03939;
+        }
+
+        .priority-important {
+            background: #fff2df;
+            color: #a96316;
+        }
+
+        .priority-attention {
+            background: #eaf0ff;
+            color: #465eb5;
+        }
+
+        .alert-time {
+            font-size: 13px;
+        }
+
+        .alert-status {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #fff0e8;
+            color: #a9572c;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .reviewed .alert-status {
+            background: var(--mint);
+            color: var(--green);
+        }
+
+        .review-button {
+            flex-shrink: 0;
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 14px;
+            background: var(--purple);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .empty-alerts {
+            padding: 55px 20px;
+            text-align: center;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+
+        .empty-alerts h2 {
+            color: var(--ink);
+        }
+
+        .empty-alerts p {
+            color: var(--muted);
+        }
+
+        .filter-empty {
+            display: none;
+        }
+
+        @media (max-width: 650px) {
+            .alerts-page {
+                padding: 22px 16px;
+            }
+
+            .alerts-header,
+            .alert-card {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="alerts-page">
+
+        <header class="alerts-header">
+            <div>
+                <h1>Alerts & Notifications</h1>
+                <p>Important updates about your family members.</p>
+            </div>
+
+            <a href="/" class="alerts-back">← Back to Dashboard</a>
+        </header>
+
+        <nav class="alert-filters" aria-label="Filter alerts">
+            <button type="button"
+                    class="filter-button active"
+                    data-filter="all"
+                    aria-pressed="true">
+                All
+            </button>
+
+            <button type="button"
+                    class="filter-button"
+                    data-filter="unreviewed"
+                    aria-pressed="false">
+                Unreviewed
+            </button>
+
+            <button type="button"
+                    class="filter-button"
+                    data-filter="reviewed"
+                    aria-pressed="false">
+                Reviewed
+            </button>
+        </nav>
+
+        <div id="alert-list">
+
+            {% for alert in alerts %}
+
+                <article class="alert-card {% if alert.reviewed %}reviewed{% endif %}"
+                         data-reviewed="{{ 'true' if alert.reviewed else 'false' }}"
+                         data-priority="{% if alert.type in ['missed', 'wellbeing'] %}high{% elif alert.type == 'medicine' %}important{% else %}attention{% endif %}">
+
+                    <div>
+                        <div class="alert-heading">
+
+                            <h3>{{ alert.title }}</h3>
+
+                            <span class="priority-label priority-{{ 'high' if alert.type in ['missed', 'wellbeing'] else 'important' if alert.type == 'medicine' else 'attention' }}">
+
+                                {% if alert.type in ['missed', 'wellbeing'] %}
+                                    High priority
+                                {% elif alert.type == 'medicine' %}
+                                    Important
+                                {% else %}
+                                    Attention
+                                {% endif %}
+
+                            </span>
+
+                        </div>
+
+                        <p><strong>{{ alert.person_name }}</strong></p>
+
+                        <p>{{ alert.description }}</p>
+
+                        {% if alert.note %}
+                            <p>Note: {{ alert.note }}</p>
+                        {% endif %}
+
+                        <p class="alert-time">{{ alert.created_at }}</p>
+
+                        <span class="alert-status">
+                            {% if alert.reviewed %}
+                                Reviewed
+                            {% else %}
+                                Needs review
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    {% if not alert.reviewed %}
+
+                        <form method="POST"
+                              action="{{ url_for('review_alert', checkin_id=alert.checkin_id, alert_type=alert.type) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit" class="review-button">
+                                Mark reviewed
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <section class="empty-alerts" id="no-alerts"
+                 {% if alerts %}hidden{% endif %}>
+            <h2>You're all caught up!</h2>
+            <p>No alerts have been recorded yet.</p>
+        </section>
+
+        <section class="empty-alerts filter-empty" id="no-filter-results">
+            <h2>No alerts in this category</h2>
+            <p>Try selecting another filter.</p>
+        </section>
+
+    </main>
+
+    <script>
+        const filterButtons = document.querySelectorAll(".filter-button");
+        const alertCards = document.querySelectorAll(".alert-card");
+        const noAlerts = document.getElementById("no-alerts");
+        const noFilterResults = document.getElementById("no-filter-results");
+
+        function filterAlerts(filter) {
+            let visibleCount = 0;
+
+            alertCards.forEach(card => {
+                const reviewed = card.dataset.reviewed === "true";
+
+                const visible =
+                    filter === "all" ||
+                    (filter === "reviewed" && reviewed) ||
+                    (filter === "unreviewed" && !reviewed);
+
+                card.hidden = !visible;
+
+                if (visible) {
+                    visibleCount++;
+                }
+            });
+
+            noAlerts.hidden = alertCards.length !== 0;
+
+            noFilterResults.style.display =
+                alertCards.length > 0 && visibleCount === 0
+                    ? "block"
+                    : "none";
+
+            filterButtons.forEach(button => {
+                const active = button.dataset.filter === filter;
+
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", String(active));
+            });
+        }
+
+        filterButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                filterAlerts(button.dataset.filter);
+            });
+        });
+
+        filterAlerts("all");
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Roz Saathi — Everyday care, closer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="brand-mark">र</span><span>roz<span class="brand-light">saathi</span><small>CARE, EVERY DAY</small></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-item active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-item" href="#family"><span class="nav-icon">♡</span> Family members</a>
+        <a class="nav-item" href="#activity"><span class="nav-icon">◷</span> Check-in history</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><strong>Small moments matter.</strong><p>A gentle check-in can help families feel closer, even from far away.</p></div>
+     <a class="profile" href="/account"
+   style="text-decoration:none; color:inherit;"
+   aria-label="Open account settings">
+    <div class="avatar">
+        {{ g.current_user.name.split()[:2] | map('first') | join('') | upper }}
+    </div>
+    <div>
+        <strong>{{ g.current_user.name }}</strong>
+        <small>Family account</small>
+    </div>
+    <span class="profile-dots">•••</span>
+</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand">र rozsaathi</div>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+
+<div class="top-actions">
+    <span class="today-label" id="today-label"></span>
+
+    <a href="/alerts"
+       class="icon-button notification-button"
+       title="Alerts and notifications"
+       aria-label="Open alerts and notifications"
+       style="text-decoration:none; position:relative;">
+
+        <svg class="bell-icon"
+             xmlns="http://www.w3.org/2000/svg"
+             width="20"
+             height="20"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="#6658d3"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
+        </svg>
+
+        <span id="notification-count"
+              class="notification-count"
+              hidden>0</span>
+    </a>
+
+    <a href="/account"
+       class="avatar small"
+       title="Open account"
+       aria-label="Open account"
+       style="text-decoration:none; color:inherit;">
+        {{ g.current_user.name.split()[:2] | map('first') | join('') | upper }}
+    </a>
+</div>
+
+      </header>
+
+      <section class="welcome-row" id="overview">
+        <div><div class="eyebrow">SATURDAY, NOVEMBER 28, 2026</div><h1>Good evening, {{ g.current_user.name.split()[0] }} <span>✦</span></h1><p class="subheading">Here's how your family's doing today.</p></div>
+        <button class="primary-button" id="open-add"><span>＋</span> Add family member</button>
+      </section>
+
+      <section class="stats-grid" aria-label="Family overview">
+        <article class="stat-card"><div class="stat-top"><span>Family members</span><span class="stat-icon lavender">♡</span></div><div class="stat-number" id="stat-people">1</div><div class="stat-foot"><span class="muted">Being looked after</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>Check-ins today</span><span class="stat-icon mint">✓</span></div><div class="stat-number" id="stat-completed">1</div><div class="stat-foot"><span class="positive">● Live updates</span><span class="muted"> · saved locally</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>Missed check-ins</span><span class="stat-icon amber">◷</span></div><div class="stat-number" id="stat-missed">0</div><div class="stat-foot"><span class="muted">Needs a follow-up</span></div></article>
+        <article class="stat-card"><div class="stat-top"><span>Alerts to review</span><span class="stat-icon rose">!</span></div><div class="stat-number" id="stat-alerts">0</div><div class="stat-foot"><span class="muted">Last 24 hours</span></div></article>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel family-panel" id="family">
+          <div class="panel-heading"><div><h2>Your family</h2><p>People you care about, all in one place.</p></div><button class="text-button" id="view-family">View all <span>→</span></button></div>
+          <div id="family-list" class="family-list"><div class="loading">Loading family members…</div></div>
+        </div>
+        <div class="panel quick-panel">
+          <div class="panel-heading"><div><h2>Try a check-in</h2><p>Experience a simulated call.</p></div><span class="demo-pill">DEMO</span></div>
+          <div class="call-illustration"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="phone-circle">☎</div><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span></div>
+          <h3>A familiar voice goes a long way.</h3><p class="quick-copy">Start a practice check-in. No real phone call is placed.</p>
+          <button class="secondary-button full-width" id="start-call">Start a demo check-in <span>→</span></button>
+          <div class="privacy-note"><span>♢</span> Demo mode · No phone provider connected</div>
+        </div>
+      </section>
+
+      <section class="panel activity-panel" id="activity">
+        <div class="panel-heading"><div><h2>Recent check-ins</h2><p>A little reassurance, one day at a time.</p></div><span class="activity-count" id="activity-count">Latest activity</span></div>
+        <div class="table-wrap"><table><thead><tr><th>FAMILY MEMBER</th><th>DATE & TIME</th><th>MEALS</th><th>MEDICINE</th><th>WELLBEING</th><th>STATUS</th></tr></thead><tbody id="activity-body"><tr><td colspan="6" class="loading">Loading activity…</td></tr></tbody></table></div>
+      </section>
+      <footer>© 2026 Roz Saathi <span>Made with care, for the people who raised us.</span><span class="footer-disclaimer">A check-in aid, not an emergency or medical service.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="call-modal" aria-hidden="true">
+    <section class="modal call-modal" role="dialog" aria-modal="true" aria-labelledby="call-title">
+      <button class="modal-close" data-close="call-modal" aria-label="Close">×</button>
+      <div class="modal-kicker">ROZ SAATHI · DEMO CALL</div>
+      <div class="call-avatar" id="call-avatar">S</div>
+      <h2 id="call-title">Let's check in</h2>
+      <p class="modal-subtitle" id="call-subtitle">A friendly voice will ask a few simple questions.</p>
+      <div class="call-language"><label for="call-language">Conversation language</label><select id="call-language"><option value="hi-IN">हिन्दी · Hindi</option><option value="en-IN">English</option></select></div>
+      <div class="call-progress"><span id="progress-label">Ready when you are</span><div><i id="progress-bar"></i></div></div>
+      <div class="question-area" id="question-area">
+        <div class="question-icon">☏</div><p>When you start, you can answer by speaking or by tapping a response.</p>
+      </div>
+      <div class="call-controls"><button class="secondary-button" id="repeat-question">↻ Repeat</button><button class="primary-button" id="call-next">Start check-in <span>→</span></button></div>
+      <div class="call-footnote">This is a browser simulation. No call or message is sent.</div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="add-modal" aria-hidden="true">
+    <section class="modal add-modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <button class="modal-close" data-close="add-modal" aria-label="Close">×</button>
+      <div class="modal-kicker">YOUR CIRCLE OF CARE</div><h2 id="add-title">Add a family member</h2><p class="modal-subtitle">Keep the people who matter close, wherever they are.</p>
+      <form id="add-form">
+        <label>Full name<input name="name" required maxlength="80" placeholder="e.g. Meera Sharma"></label>
+        <div class="form-row"><label>Relationship<input name="relationship" value="Mother" placeholder="e.g. Father"></label><label>Phone (optional)<input name="phone" placeholder="+91 …"></label></div>
+        <label>Preferred language<select name="language"><option value="hi-IN">हिन्दी · Hindi</option><option value="en-IN">English</option></select></label>
+        <label>Preferred check-in time<input type="time" name="check_in_time" value="09:00" required></label>
+        <div class="form-note">You must explain the check-ins and get the person's agreement before using this service.</div>
+        <div class="form-actions"><button type="button" class="secondary-button" data-close="add-modal">Cancel</button><button class="primary-button" type="submit">Add member <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

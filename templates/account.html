@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account | Roz Saathi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    .account-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .account-sidebar {
+      width: 238px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .account-sidebar .brand {
+      margin-bottom: 45px;
+    }
+
+    .account-sidebar .workspace-label {
+      margin-top: 0;
+    }
+
+    .account-main {
+      flex: 1;
+      min-width: 0;
+      padding: 0 44px;
+      max-width: 1100px;
+    }
+
+    .account-topbar {
+      height: 76px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .account-content {
+      padding: 34px 0;
+    }
+
+    .account-heading {
+      margin-bottom: 25px;
+    }
+
+    .account-heading h1 {
+      margin-bottom: 6px;
+    }
+
+    .account-heading p {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .account-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(240px, .85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .account-panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 23px;
+      margin-bottom: 17px;
+    }
+
+    .account-panel h2 {
+      font: 800 15px Manrope, sans-serif;
+      margin: 0 0 5px;
+    }
+
+    .account-panel .panel-description {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .account-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: #f0efff;
+      color: var(--purple);
+      font: 800 22px Manrope;
+      margin-bottom: 13px;
+    }
+
+    .account-profile-name {
+      font: 800 17px Manrope;
+      margin-bottom: 4px;
+    }
+
+    .account-profile-caption {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .account-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 24px;
+    }
+
+    .account-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .account-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .account-field label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #62677d;
+    }
+
+    .account-field input,
+    .account-field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #e8e9f0;
+      border-radius: 8px;
+      font: 11px "DM Sans", sans-serif;
+      color: #454a60;
+      background: #fff;
+      outline: none;
+    }
+
+    .account-field input:focus,
+    .account-field select:focus {
+      border-color: #9b92e8;
+    }
+
+    .account-save {
+      margin-top: 19px;
+    }
+
+    .account-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 0;
+      border-top: 1px solid #f1f2f6;
+    }
+
+    .account-option-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #f0efff;
+      color: var(--purple);
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+
+    .account-option strong {
+      display: block;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .account-option p {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .account-option .secondary-button {
+      margin-top: 9px;
+    }
+
+    .account-danger {
+      background: #fff8f8;
+      border: 1px solid #f5e4e4;
+    }
+
+    .account-danger .account-option-icon {
+      background: #fff0f0;
+      color: #ce6969;
+    }
+
+    .account-footer {
+      color: #a5a7b4;
+      font-size: 9px;
+      padding: 20px 2px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media(max-width: 900px) {
+      .account-sidebar {
+        width: 210px;
+      }
+      .account-main {
+        padding: 0 25px;
+      }
+      .account-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width: 760px) {
+      .account-sidebar {
+        display: none;
+      }
+      .account-main {
+        padding: 0 16px;
+      }
+      .account-topbar {
+        height: 62px;
+      }
+      .account-content {
+        padding-top: 25px;
+      }
+      .account-fields {
+        grid-template-columns: 1fr;
+      }
+      .account-field.full {
+        grid-column: auto;
+      }
+      .account-panel {
+        padding: 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="account-layout">
+
+    <aside class="account-sidebar">
+      <a href="/" class="brand">
+        <span class="brand-mark">✳</span>
+        <span>
+          roz<span class="brand-light">saathi</span>
+          <small>CARE, EVEN WHEN APART</small>
+        </span>
+      </a>
+
+      <div class="workspace-label">WORKSPACE</div>
+
+      <nav>
+        <a href="/" class="nav-item">
+          <span class="nav-icon">▦</span>
+          Dashboard
+        </a>
+        <a href="/account" class="nav-item active">
+          <span class="nav-icon">◉</span>
+          My Account
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon">♡</div>
+          <strong>We're here to help</strong>
+          <p>Roz Saathi helps families stay connected with the people they love.</p>
+        </div>
+
+        <div class="profile">
+          <div class="avatar">RS</div>
+          <div>
+            <strong>My Account</strong>
+            <small>Account settings</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="account-main">
+
+      <header class="account-topbar">
+        <div class="breadcrumb">
+          Workspace <span>/</span> <strong>My Account</strong>
+        </div>
+        <div class="top-actions">
+          <span class="today-label">Account settings</span>
+          <div class="avatar small">RS</div>
+        </div>
+      </header>
+
+      <div class="account-content">
+
+        <div class="account-heading">
+          <div class="eyebrow">PERSONAL SETTINGS</div>
+          <h1>My Account <span>✳</span></h1>
+          <p>Manage your profile, preferences and account security.</p>
+        </div>
+
+        <div class="account-grid">
+
+          <div>
+            <section class="account-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Profile Information</h2>
+                  <p class="panel-description">Your personal details and communication preferences.</p>
+                </div>
+                <span class="demo-pill">PROFILE</span>
+              </div>
+
+            <div class="account-avatar">{{ g.current_user.name[0].upper() }}</div>
+<div class="account-profile-name">{{ g.current_user.name }}</div>
+<div class="account-profile-caption">{{ g.current_user.email }}</div>
+
+              <form id="account-profile-form" action="/account/profile" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="account-fields">
+
+                  <div class="account-field full">
+                    <label for="account-name">FULL NAME</label>
+                    <input id="account-name" name="name" type="text"
+       value="{{ g.current_user.name }}" placeholder="Enter your full name">
+                  </div>
+
+                  <div class="account-field">
+                    <label for="account-email">EMAIL ADDRESS</label>
+                    <input id="account-email" name="email" type="email"
+       value="{{ g.current_user.email }}" readonly>
+                  </div>
+
+                  <div class="account-field">
+                    <label for="account-phone">PHONE NUMBER</label>
+                    <input id="account-phone" name="phone" type="tel" placeholder="+91">
+                  </div>
+
+                  <div class="account-field full">
+                    <label for="account-language">PREFERRED LANGUAGE</label>
+                    <select id="account-language" name="language">
+                      <option value="en-IN">English</option>
+                      <option value="hi-IN">Hindi</option>
+                    </select>
+                  </div>
+
+                </div>
+
+                <div class="account-save">
+                 <button class="primary-button" type="submit">
+    Save Changes
+</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div>
+            <section class="account-panel">
+              <h2>Security & Privacy</h2>
+              <p class="panel-description">Keep your account and personal information secure.</p>
+
+             <div class="account-option">
+  <div class="account-option-icon">⌑</div>
+  <div>
+    <strong>Password</strong>
+    <p>Update your password to keep your account protected.</p>
+
+    <form action="/account/change-password" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label for="current-password">Current Password</label>
+      <input
+        id="current-password"
+        name="current_password"
+        type="password"
+        required
+      >
+
+      <label for="new-password">New Password</label>
+      <input
+        id="new-password"
+        name="new_password"
+        type="password"
+        minlength="12"
+        maxlength="256"
+        required
+      >
+
+      <label for="confirm-password">Confirm New Password</label>
+      <input
+        id="confirm-password"
+        name="confirm_password"
+        type="password"
+        minlength="12"
+        maxlength="256"
+        required
+      >
+
+      <button class="secondary-button" type="submit">
+        Update Password
+      </button>
+    </form>
+  </div>
+</div>
+
+              <div class="account-option">
+                <div class="account-option-icon">♧</div>
+                <div>
+                  <strong>Privacy & Consent</strong>
+                  <p>Manage family permissions, calling consent and data privacy.</p>
+                  <span class="account-profile-caption">Coming in a later phase</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="account-panel">
+              <h2>Account Access</h2>
+              <p class="panel-description">Manage access to your Roz Saathi account.</p>
+
+              <div class="account-option">
+                <div class="account-option-icon">↪</div>
+                <div>
+                  <strong>Log Out</strong>
+                  <p>Securely sign out of your account.</p>
+                  <form action="/logout" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="secondary-button" type="submit">
+        Log Out
+    </button>
+</form>
+                </div>
+              </div>
+            </section>
+
+            <section class="account-panel account-danger">
+              <div class="account-option">
+                <div class="account-option-icon">!</div>
+                <div>
+                  <strong>Delete Account</strong>
+                  <p>Account deletion and personal data removal controls will be added with authentication and privacy settings.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+        </div>
+
+        <div class="account-footer">
+          Roz Saathi · Care, even when apart.
+        </div>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>
