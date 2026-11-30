@@ -1222,14 +1222,46 @@ def twilio_test_call():
 # TWILIO VOICE WEBHOOK
 # -------------------------
 
+
 @app.route("/twilio/voice", methods=["GET", "POST"])
 def twilio_voice():
     response = VoiceResponse()
-    response.say(
-        "Namaste! Yeh Roz Saathi ki taraf se aapka haal-chaal jaanne ke liye call hai. Aap kaise hain?",
+
+    gather = response.gather(
+        input="speech",
+        action="https://roz-saathi.onrender.com/twilio/response",
+        method="POST",
+        language="hi-IN",
+        speech_timeout="auto"
+    )
+
+    gather.say(
+        "Namaste! Kya aapne aaj khana khaya hai? Kripya haan ya nahi boliye.",
         language="hi-IN"
     )
+
+    response.say(
+        "Humein aapka jawab nahi mila. Dhanyavaad.",
+        language="hi-IN"
+    )
+
     return str(response), 200, {"Content-Type": "text/xml"}
+
+
+@app.route("/twilio/response", methods=["POST"])
+def twilio_response():
+    spoken_answer = request.form.get("SpeechResult", "")
+
+    app.logger.info("Roz Saathi speech response: %s", spoken_answer)
+
+    response = VoiceResponse()
+    response.say(
+        "Dhanyavaad. Aapka jawab mil gaya.",
+        language="hi-IN"
+    )
+
+    return str(response), 200, {"Content-Type": "text/xml"}
+
 
 
 @app.get("/health")
