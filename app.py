@@ -1202,9 +1202,9 @@ def twilio_test_call():
 
         call = client.calls.create(
     to=to_number,
+    from_=from_number,
     url="https://roz-saathi.onrender.com/twilio/voice"
 )
-
         return jsonify({
             "status": "call_started",
             "call_sid": call.sid
