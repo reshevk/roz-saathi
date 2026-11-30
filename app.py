@@ -1216,7 +1216,7 @@ def twilio_test_call():
             "error": "Twilio could not start the call. Check the server logs."
         }), 500
 
-@app.get("/health")
+
 
 # -------------------------
 # TWILIO VOICE WEBHOOK
