@@ -1201,17 +1201,9 @@ def twilio_test_call():
         client = Client(account_sid, auth_token)
 
         call = client.calls.create(
-            to=to_number,
-            from_=from_number,
-            twiml=(
-                '<Response>'
-                '<Say language="hi-IN">'
-                'Namaste! Yeh Roz Saathi ki taraf se aapka haal-chaal jaanne ke liye call hai. '
-                'Aap kaise hain?'
-                '</Say>'
-                '</Response>'
-            )
-        )
+    to=to_number,
+    url="https://roz-saathi.onrender.com/twilio/voice"
+)
 
         return jsonify({
             "status": "call_started",
@@ -1225,6 +1217,18 @@ def twilio_test_call():
         }), 500
 
 @app.get("/health")
+# -------------------------
+# TWILIO VOICE WEBHOOK
+# -------------------------
+
+@app.route("/twilio/voice", methods=["GET", "POST"])
+def twilio_voice():
+    response = VoiceResponse()
+    response.say(
+        "Namaste! Yeh Roz Saathi ki taraf se aapka haal-chaal jaanne ke liye call hai. Aap kaise hain?",
+        language="hi-IN"
+    )
+    return str(response), 200, {"Content-Type": "text/xml"}
 def health():
     return jsonify({
         "status": "ok",
