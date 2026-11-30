@@ -398,3 +398,28 @@ window.setInterval(() => {
     loadDashboard();
   }
 }, 15000);
+
+document.getElementById("test-phone-call")?.addEventListener("click", async () => {
+    const phone = prompt("Enter your verified phone number:", "+91");
+
+    if (!phone) return;
+
+    try {
+        const response = await fetch("/api/twilio/test-call", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content
+            },
+            body: JSON.stringify({ phone })
+        });
+
+        const data = await response.json();
+
+        alert(data.status === "call_started"
+            ? "Call started! Please answer your phone."
+            : data.error || "Could not start the call.");
+    } catch (error) {
+        alert("Connection error. Please try again.");
+    }
+});

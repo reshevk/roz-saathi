@@ -85,7 +85,14 @@
 
       <section class="welcome-row" id="overview">
         <div><div class="eyebrow">SATURDAY, NOVEMBER 28, 2026</div><h1>Good evening, {{ g.current_user.name.split()[0] }} <span>✦</span></h1><p class="subheading">Here's how your family's doing today.</p></div>
-        <button class="primary-button" id="open-add"><span>＋</span> Add family member</button>
+       <div style="display:flex; gap:10px; flex-wrap:wrap;">
+  <button class="primary-button" id="test-phone-call" type="button">
+    ☎ Test Phone Call
+  </button>
+  <button class="primary-button" id="open-add">
+    <span>＋</span> Add family member
+  </button>
+</div>
       </section>
 
       <section class="stats-grid" aria-label="Family overview">
