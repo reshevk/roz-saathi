@@ -13,6 +13,8 @@ from flask import (
     session, redirect, url_for
 )
 from werkzeug.security import generate_password_hash, check_password_hash
+from twilio.rest import Client
+from twilio.twiml.voice_response import VoiceResponse
 
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -1177,6 +1179,50 @@ def history(person_id):
 # -------------------------
 # HEALTH CHECK
 # -------------------------
+
+# -------------------------
+# TWILIO TEST CALL
+# -------------------------
+
+@app.post("/api/twilio/test-call")
+@login_required
+def twilio_test_call():
+    account_sid = os.environ.get("TWILIO_ACCOUNT_SID")
+    auth_token = os.environ.get("TWILIO_AUTH_TOKEN")
+    from_number = os.environ.get("TWILIO_PHONE_NUMBER")
+    to_number = request.json.get("phone", "").strip() if request.is_json else ""
+
+    if not all([account_sid, auth_token, from_number, to_number]):
+        return jsonify({
+            "error": "Missing Twilio settings or phone number."
+        }), 400
+
+    try:
+        client = Client(account_sid, auth_token)
+
+        call = client.calls.create(
+            to=to_number,
+            from_=from_number,
+            twiml=(
+                '<Response>'
+                '<Say language="hi-IN">'
+                'Namaste! Yeh Roz Saathi ki taraf se aapka haal-chaal jaanne ke liye call hai. '
+                'Aap kaise hain?'
+                '</Say>'
+                '</Response>'
+            )
+        )
+
+        return jsonify({
+            "status": "call_started",
+            "call_sid": call.sid
+        })
+
+    except Exception:
+        app.logger.exception("Twilio test call failed")
+        return jsonify({
+            "error": "Twilio could not start the call. Check the server logs."
+        }), 500
 
 @app.get("/health")
 def health():
