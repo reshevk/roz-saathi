@@ -1218,10 +1218,10 @@ def twilio_test_call():
 
 
 
+
 # -------------------------
 # TWILIO VOICE WEBHOOK
 # -------------------------
-
 
 @app.route("/twilio/voice", methods=["GET", "POST"])
 def twilio_voice():
@@ -1229,7 +1229,7 @@ def twilio_voice():
 
     gather = response.gather(
         input="speech",
-        action="https://roz-saathi.onrender.com/twilio/response",
+        action="https://roz-saathi.onrender.com/twilio/response?step=meal",
         method="POST",
         language="hi-IN",
         speech_timeout="auto"
@@ -1240,6 +1240,7 @@ def twilio_voice():
         language="hi-IN"
     )
 
+    # This message plays only if no speech is detected.
     response.say(
         "Humein aapka jawab nahi mila. Dhanyavaad.",
         language="hi-IN"
@@ -1250,17 +1251,76 @@ def twilio_voice():
 
 @app.route("/twilio/response", methods=["POST"])
 def twilio_response():
-    spoken_answer = request.form.get("SpeechResult", "")
+    spoken_answer = request.form.get("SpeechResult", "").strip()
+    step = request.args.get("step", "meal")
 
-    app.logger.info("Roz Saathi speech response: %s", spoken_answer)
-
-    response = VoiceResponse()
-    response.say(
-        "Dhanyavaad. Aapka jawab mil gaya.",
-        language="hi-IN"
+    app.logger.info(
+        "Roz Saathi response - %s: %s",
+        step,
+        spoken_answer
     )
 
+    response = VoiceResponse()
+
+    if step == "meal":
+
+        gather = response.gather(
+            input="speech",
+            action="https://roz-saathi.onrender.com/twilio/response?step=medicine",
+            method="POST",
+            language="hi-IN",
+            speech_timeout="auto"
+        )
+
+        gather.say(
+            "Kya aapne aaj apni dawa li hai? Haan ya nahi boliye.",
+            language="hi-IN"
+        )
+
+        # Plays only if no medicine response is detected.
+        response.say(
+            "Humein aapka jawab nahi mila. Dhanyavaad.",
+            language="hi-IN"
+        )
+
+    elif step == "medicine":
+
+        gather = response.gather(
+            input="speech",
+            action="https://roz-saathi.onrender.com/twilio/response?step=wellbeing",
+            method="POST",
+            language="hi-IN",
+            speech_timeout="auto"
+        )
+
+        gather.say(
+            "Aapki tabiyat kaisi hai? Kya aap theek mehsoos kar rahe hain?",
+            language="hi-IN"
+        )
+
+        # Plays only if no wellbeing response is detected.
+        response.say(
+            "Humein aapka jawab nahi mila. Dhanyavaad.",
+            language="hi-IN"
+        )
+
+    elif step == "wellbeing":
+
+        response.say(
+            "Dhanyavaad! Aapka haal chaal jaan kar achha laga. "
+            "Apna khayal rakhiye. Namaste!",
+            language="hi-IN"
+        )
+
+    else:
+
+        response.say(
+            "Dhanyavaad. Namaste.",
+            language="hi-IN"
+        )
+
     return str(response), 200, {"Content-Type": "text/xml"}
+
 
 
 
