@@ -1217,6 +1217,7 @@ def twilio_test_call():
         }), 500
 
 @app.get("/health")
+
 # -------------------------
 # TWILIO VOICE WEBHOOK
 # -------------------------
@@ -1229,11 +1230,15 @@ def twilio_voice():
         language="hi-IN"
     )
     return str(response), 200, {"Content-Type": "text/xml"}
+
+
+@app.get("/health")
 def health():
     return jsonify({
         "status": "ok",
         "service": "Roz Saathi"
     })
+
 
 
 @app.cli.command("init-db")
